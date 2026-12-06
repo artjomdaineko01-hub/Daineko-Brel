@@ -7,30 +7,27 @@
 
 .admin-entry{color:var(--gold2);text-decoration:underline;text-underline-offset:4px;font-size:10px;letter-spacing:1px}.admin-entry:hover{color:var(--text)}
 
-/* Vertical genealogy layout: oldest generations at the top, descendants below. */
-.family-tree-roots{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:72px;padding:36px 56px;width:max-content;min-width:100%}
-.family-unit{display:flex;flex-direction:column;align-items:center;width:max-content;min-width:0;padding:0;position:relative;background:transparent;border:0}
-.couple-row{display:grid;grid-template-columns:190px 34px 190px;align-items:center;justify-content:center;gap:10px;width:max-content}
+/* Correct top-to-bottom family tree layout */
+.tree-viewport{overflow:auto;min-height:520px}
+.tree-canvas{width:max-content;min-width:100%;min-height:100%;padding:52px 64px;transform-origin:top left}
+.family-tree-roots{display:flex;flex-direction:column;align-items:center;gap:76px;width:max-content;min-width:100%;padding:8px 20px 60px}
+.family-unit{display:flex;flex-direction:column;align-items:center;width:max-content;position:relative}
+.couple-row{display:flex;align-items:center;justify-content:center;gap:12px;width:max-content}
 .couple-row .person-card{width:190px;min-width:190px;max-width:190px;min-height:112px}
-.couple-row .person-card:after{display:none}
-.marriage-link{color:var(--gold2);font-size:19px;display:grid;place-items:center;min-width:34px;position:relative;z-index:1}
-.marriage-link:before,.marriage-link:after{content:"";position:absolute;top:50%;width:10px;border-top:1px solid var(--gold)}
-.marriage-link:before{right:100%}.marriage-link:after{left:100%}
-.family-stem{height:34px;width:1px;background:var(--gold);margin:0 auto}
-.children-label{display:none}
-.children-row{display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:42px;width:max-content;max-width:none;margin:0 auto;position:relative;padding-top:26px}
-.children-row:before{content:"";position:absolute;top:0;left:50%;height:1px;width:calc(100% - 190px);transform:translateX(-50%);background:#756442}
-.children-row>.family-unit{min-width:0;max-width:none;padding:0;border:0;background:transparent;position:relative}
-.children-row>.family-unit:before{content:"";position:absolute;bottom:100%;left:50%;height:26px;border-left:1px solid #756442}
-.children-row>.family-unit>.couple-row{display:grid;grid-template-columns:190px 34px 190px}
-.children-row>.family-unit>.couple-row:has(.person-card:only-child){display:flex}
-.children-row>.family-unit>.couple-row .person-card{width:190px;min-width:190px;max-width:190px}
-.children-row>.family-unit>.family-stem{height:34px}
-.children-row>.family-unit>.children-row{margin-top:0}
-.person-card{border-radius:8px;background:linear-gradient(145deg,#25241f,#191916);border:1px solid #756442;box-shadow:0 8px 24px #0005;transition:transform .18s,border-color .18s,background .18s}
+.couple-row.single-person .person-card{width:190px}
+.person-card{border-radius:9px;background:linear-gradient(145deg,#25241f,#191916);border:1px solid #756442;box-shadow:0 8px 24px #0005;transition:transform .18s,border-color .18s,background .18s}
+.person-card:after{display:none!important}
 .person-card:hover{transform:translateY(-3px);border-color:var(--gold2);background:#2b2921}
 .person-card.branch-brel{border-color:#647a72}
 .person-card b{font:500 17px 'Playfair Display';line-height:1.35}
 .person-card span{font-size:11px;color:#b8b2a5}
 .person-card small{font-size:9px;letter-spacing:1.2px;text-transform:uppercase}
-@media(max-width:700px){.family-tree-roots{align-items:flex-start;padding:28px 24px}.children-row{gap:26px}.couple-row,.children-row>.family-unit>.couple-row{grid-template-columns:160px 28px 160px}.couple-row .person-card,.children-row>.family-unit>.couple-row .person-card{width:160px;min-width:160px;max-width:160px}.children-row:before{width:calc(100% - 160px)}}
+.marriage-link{width:30px;min-width:30px;height:30px;display:grid;place-items:center;color:var(--gold2);font-size:18px;position:relative}
+.marriage-link:before,.marriage-link:after{content:"";position:absolute;top:50%;width:7px;border-top:1px solid var(--gold)}
+.marriage-link:before{right:100%}.marriage-link:after{left:100%}
+.family-stem{height:30px;width:1px;background:#8b754a}
+.children-row{display:flex;align-items:flex-start;justify-content:center;gap:40px;width:max-content;position:relative;padding-top:28px}
+.children-row:before{content:"";position:absolute;top:0;left:50%;width:calc(100% - 190px);height:1px;background:#8b754a;transform:translateX(-50%)}
+.children-row>.family-unit:before{content:"";position:absolute;bottom:100%;left:50%;height:28px;border-left:1px solid #8b754a}
+.children-row>.family-unit>.children-row{margin-top:0}
+@media(max-width:700px){.tree-canvas{padding:34px 28px}.family-tree-roots{align-items:center;gap:58px}.children-row{gap:24px}.couple-row .person-card{width:160px;min-width:160px;max-width:160px}.children-row:before{width:calc(100% - 160px)}}
