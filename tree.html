@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <title>Семейное дерево — Daineko & Brel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">D<span>&</span>B</span><span><b>DAINEKO & BREL</b><small>СЕМЕЙНЫЙ АРХИВ</small></span></a>
+    <nav><a href="index.html">Фотографии</a><a class="active" href="tree.html">Семейное дерево</a></nav>
+  </header>
+  <main class="wrap tree-wrap">
+    <section class="tree-heading"><div><p class="eyebrow">РОДСТВЕННЫЕ СВЯЗИ</p><h1>Семейное <em>дерево</em></h1><p class="lead">Поколения, связанные общей историей.</p></div>
+      <div class="tree-actions"><button class="button button-outline" id="export">Экспорт данных</button><label class="button button-outline">Импорт данных<input id="import" type="file" accept="application/json" hidden></label><button class="button" id="add-person">＋ Добавить человека</button></div>
+    </section>
+    <div class="tree-bar"><span id="people-count">0 человек</span><span class="muted">Нажмите на карточку, чтобы посмотреть подробности</span><div><button id="zoom-out" class="icon-btn">−</button><button id="zoom-reset" class="icon-btn">100%</button><button id="zoom-in" class="icon-btn">＋</button></div></div>
+    <section id="tree-viewport" class="tree-viewport"><div id="tree-canvas" class="tree-canvas"></div></section>
+    <p class="notice">Это начальный шаблон: внесите известных родственников через кнопку «Добавить человека». Данные сохраняются в этом браузере. Регулярно используйте «Экспорт данных» для резервной копии.</p>
+  </main>
+  <footer><span>DAINEKO & BREL</span><span>Сохраняя память поколений</span></footer>
+  <dialog id="person-dialog" class="form-dialog">
+    <form id="person-form">
+      <button type="button" class="close" id="form-close">×</button><p class="eyebrow">СЕМЕЙНЫЙ АРХИВ</p><h2 id="form-title">Новый человек</h2>
+      <input type="hidden" id="person-id">
+      <label>Имя и фамилия<input id="person-name" required placeholder="Например, Василий Дайнеко"></label>
+      <div class="form-grid"><label>Год рождения<input id="person-born" type="text" placeholder="1944"></label><label>Год смерти<input id="person-died" type="text" placeholder="1997 или оставить пустым"></label></div>
+      <label>Семейная ветвь<select id="person-branch"><option value="Daineko">Дайнеко</option><option value="Brel">Брель</option><option value="other">Другая / неизвестно</option></select></label>
+      <label>Родители<select id="person-parents" multiple size="4"></select><small>Можно выбрать двух родителей. На компьютере удерживайте Ctrl (или ⌘), чтобы выбрать второго.</small></label>
+      <label>Краткая заметка<textarea id="person-notes" rows="3" placeholder="Место рождения, документы, воспоминания…"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="button button-outline" id="delete-person">Удалить</button><span></span><button type="button" class="button button-outline" id="cancel">Отмена</button><button class="button" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="details-dialog"><button class="close" id="details-close">×</button><div id="details-content"></div><button class="button" id="edit-person">Редактировать</button></dialog>
+  <script src="tree.js"></script>
+</body></html>
