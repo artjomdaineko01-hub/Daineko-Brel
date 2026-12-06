@@ -1,40 +1,8 @@
-const starterPhotos = [
-  // Добавьте фотографии в папку photos и записи в photos.json.
-];
-const gallery = document.querySelector('#gallery');
-const search = document.querySelector('#search');
-const filter = document.querySelector('#filter');
-let uploads = JSON.parse(localStorage.getItem('db-gallery') || '[]');
-let archivePhotos = [];
-async function loadPhotos(){
-  try { const r = await fetch('photos.json'); if(r.ok) archivePhotos = await r.json(); } catch(e) {}
-  render();
-}
-function render(){
-  const q = search.value.trim().toLowerCase(), f = filter.value;
-  const items = [...archivePhotos, ...uploads].filter(p => {
-    const matches = (p.title+' '+(p.person||'')+' '+(p.year||'')).toLowerCase().includes(q);
-    const branch = f==='all' || p.branch===f || (f==='other' && (!p.branch || p.branch==='other'));
-    return matches && branch;
-  });
-  document.querySelector('#photo-count').textContent = `${items.length} фотографий`;
-  gallery.innerHTML = '';
-  if(!items.length){gallery.innerHTML='<div class="empty">В архиве пока нет фотографий.<br>Нажмите «Добавить фото» или добавьте файлы в папку <code>photos</code> проекта.</div>';return;}
-  items.forEach(p=>{
-    const card=document.createElement('article');card.className='photo-card';
-    const img=document.createElement('img');img.src=p.src;img.alt=p.title||'Семейная фотография';img.loading='lazy';
-    const info=document.createElement('div');info.className='photo-info';
-    const title=document.createElement('b');title.textContent=p.title||'Без названия';
-    const sub=document.createElement('small');sub.textContent=[p.person,p.year,p.branch==='Daineko'?'Дайнеко':p.branch==='Brel'?'Брель':''].filter(Boolean).join(' · ');
-    info.append(title,sub);card.append(img,info);card.onclick=()=>{document.querySelector('#viewer-img').src=p.src;document.querySelector('#viewer-caption').textContent=[p.title,p.person,p.year].filter(Boolean).join(' · ');document.querySelector('#viewer').showModal();};gallery.append(card);
-  });
-}
-search.addEventListener('input',render);filter.addEventListener('change',render);
-document.querySelector('#upload').addEventListener('change',async e=>{
-  const files=[...e.target.files];
-  for(const file of files){const src=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file);});uploads.push({src,title:file.name.replace(/\.[^.]+$/,''),branch:'other',year:''});}
-  try{localStorage.setItem('db-gallery',JSON.stringify(uploads));}catch(err){alert('Не удалось сохранить: фотографии слишком большие. Для постоянного хранения добавьте их в папку photos проекта.');}
-  render();e.target.value='';
-});
-document.querySelector('#viewer .close').onclick=()=>document.querySelector('#viewer').close();
-loadPhotos();
+(() => {
+ const {createClient}=window.supabase; const db=createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+ const gallery=document.querySelector('#gallery'),count=document.querySelector('#photo-count'),search=document.querySelector('#search'),filter=document.querySelector('#filter'); let photos=[];
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){const q=search.value.trim().toLowerCase(),b=filter.value;const list=photos.filter(p=>(b==='all'||p.branch===b)&&(`${p.title||''} ${p.description||''}`.toLowerCase().includes(q)));count.textContent=`${list.length} фотографий`;gallery.innerHTML=list.length?list.map(p=>`<article class="photo-card"><button class="photo-open" data-id="${p.id}"><img loading="lazy" src="${esc(p.image_url)}" alt="${esc(p.title||'Семейная фотография')}"></button><div class="photo-caption"><b>${esc(p.title||'Без названия')}</b><p>${esc(p.description||'')}</p><small>${p.branch==='Daineko'?'Ветка Дайнеко':p.branch==='Brel'?'Ветка Брель':'Другое'}</small></div></article>`).join(''):'<p class="muted">Пока фотографий нет. Они появятся здесь после добавления в админ-панели.</p>';gallery.querySelectorAll('.photo-open').forEach(btn=>btn.addEventListener('click',()=>{const p=photos.find(x=>x.id===btn.dataset.id);document.querySelector('#viewer-img').src=p.image_url;document.querySelector('#viewer-caption').textContent=[p.title,p.description].filter(Boolean).join(' — ');document.querySelector('#viewer').showModal()}));}
+ async function load(){const {data,error}=await db.from('photos').select('*').order('created_at',{ascending:false});if(error){gallery.innerHTML='<p class="notice">Не удалось загрузить фотографии. Проверь настройки Supabase.</p>';count.textContent='Ошибка загрузки';console.error(error);return;}photos=data||[];render();}
+ search.addEventListener('input',render);filter.addEventListener('change',render);document.querySelector('#viewer .close').addEventListener('click',()=>document.querySelector('#viewer').close());load();
+})();

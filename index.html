@@ -1,34 +1,6 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11110f">
-  <title>Daineko & Brel — Семейный архив</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html"><span class="brand-mark">D<span>&</span>B</span><span><b>DAINEKO & BREL</b><small>СЕМЕЙНЫЙ АРХИВ</small></span></a>
-    <nav><a class="active" href="index.html">Фотографии</a><a href="tree.html">Семейное дерево</a></nav>
-  </header>
-  <main class="wrap">
-    <section class="intro">
-      <p class="eyebrow">ЛИЧНЫЙ СЕМЕЙНЫЙ АРХИВ · EST. 2026</p>
-      <h1>История, которую<br><em>мы сохраняем.</em></h1>
-      <p class="lead">Фотографии, лица и воспоминания нескольких поколений семьи Дайнеко и Брель.</p>
-    </section>
-    <section class="toolbar">
-      <div><h2>Фотографии</h2><p id="photo-count" class="muted">0 фотографий</p></div>
-      <div class="tools">
-        <input id="search" type="search" placeholder="Поиск по подписи или имени…" aria-label="Поиск">
-        <select id="filter" aria-label="Фильтр"><option value="all">Все фотографии</option><option value="Daineko">Ветка Дайнеко</option><option value="Brel">Ветка Брель</option><option value="other">Другое</option></select>
-        <label class="button button-outline upload-label">＋ Добавить фото<input id="upload" type="file" accept="image/*" multiple hidden></label>
-      </div>
-    </section>
-    <div id="gallery" class="gallery"></div>
-    <p class="notice">Фотографии, добавленные здесь, сохраняются в памяти этого браузера. Для постоянного архива добавляйте оригиналы в папку <code>photos</code> проекта и записи в <code>photos.json</code>.</p>
-  </main>
-  <footer><span>DAINEKO & BREL</span><span>Сохраняя память поколений</span></footer>
-  <dialog id="viewer"><button class="close" aria-label="Закрыть">×</button><img id="viewer-img" alt=""><div id="viewer-caption"></div></dialog>
-  <script src="app.js"></script>
-</body></html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11110f"><title>Daineko & Brel — Семейный архив</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">D<span>&</span>B</span><span><b>DAINEKO & BREL</b><small>СЕМЕЙНЫЙ АРХИВ</small></span></a><nav><a class="active" href="index.html">Фотографии</a><a href="tree.html">Семейное дерево</a></nav></header>
+<main class="wrap"><section class="intro"><p class="eyebrow">ЛИЧНЫЙ СЕМЕЙНЫЙ АРХИВ · EST. 2026</p><h1>История, которую<br><em>мы сохраняем.</em></h1><p class="lead">Фотографии, лица и воспоминания нескольких поколений семьи Дайнеко и Брель.</p></section>
+<section class="toolbar"><div><h2>Фотографии</h2><p id="photo-count" class="muted">Загрузка…</p></div><div class="tools"><input id="search" type="search" placeholder="Поиск по подписи…"><select id="filter"><option value="all">Все фотографии</option><option value="Daineko">Ветка Дайнеко</option><option value="Brel">Ветка Брель</option><option value="other">Другое</option></select></div></section><div id="gallery" class="gallery"><p class="muted">Загружаем семейный архив…</p></div><p id="status" class="notice">Фотографии загружаются из общей базы архива.</p></main><footer><span>DAINEKO & BREL</span><span>Сохраняя память поколений</span></footer>
+<dialog id="viewer"><button class="close" aria-label="Закрыть">×</button><img id="viewer-img" alt=""><div id="viewer-caption"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></body></html>

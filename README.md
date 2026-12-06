@@ -1,51 +1,19 @@
-# Daineko & Brel — семейный архив
+# Daineko & Brel family archive
 
-Статический сайт для GitHub Pages: галерея фотографий и классическое семейное дерево.
+Static GitHub Pages website connected to Supabase.
 
-## Публикация через GitHub Pages
+## Pages
+- `index.html` — public photo gallery
+- `tree.html` — public family tree
+- `admin.html` — sign-in and private management interface
 
-1. Создайте аккаунт на https://github.com/
-2. Нажмите **New repository**. Название, например, `daineko-brel`.
-3. Выберите **Public**, затем **Create repository**.
-4. Загрузите все файлы и папки из этого проекта в корень репозитория (**Add file → Upload files → Commit changes**).
-5. Откройте **Settings → Pages**.
-6. В разделе **Build and deployment** выберите **Deploy from a branch**.
-7. Выберите ветку **main** и папку **/(root)**, затем **Save**.
-8. Через минуту сайт будет доступен по адресу `https://ВАШ-ЛОГИН.github.io/daineko-brel/`.
+## Setup
+1. In Supabase SQL Editor, run `supabase-fix.sql` once. It replaces the administrator policies with a SECURITY DEFINER check and grants the needed browser roles.
+2. In Authentication → Users, ensure the administrator account exists and is confirmed. Its UUID must be present in `public.admins`.
+3. In Storage, keep the `family-photos` bucket public. Upload/update/delete remain restricted by storage policies.
+4. Upload all project files to the root of the GitHub Pages repository.
+5. Open `/admin.html` on the published site and sign in with the Supabase Auth email and password.
 
-## Добавление фотографий в постоянную галерею
+`config.js` contains only the Supabase Project URL and Publishable key. These are browser-visible credentials, not secrets. Never put a `service_role` or secret key in this project. Keep RLS enabled.
 
-1. Создайте в репозитории папку `photos`.
-2. Загрузите туда изображения, например `vasily-daineko-1944.jpg`.
-3. Откройте `photos.json` и добавьте записи по примеру:
-
-```json
-[
-  {
-    "src": "photos/vasily-daineko-1944.jpg",
-    "title": "Василий Дайнеко",
-    "person": "Василий Павлович Дайнеко",
-    "year": "1944",
-    "branch": "Daineko"
-  },
-  {
-    "src": "photos/nadezhda-brel.jpg",
-    "title": "Надежда Брель",
-    "person": "Надежда Брель",
-    "year": "1948",
-    "branch": "Brel"
-  }
-]
-```
-
-Допустимые значения `branch`: `Daineko`, `Brel`, `other`.
-
-## Семейное дерево
-
-На странице «Семейное дерево» нажмите «Добавить человека». Можно внести имя, даты, ветвь, заметку и выбрать до двух родителей. Поколения автоматически располагаются по уровням. Данные хранятся в localStorage текущего браузера.
-
-**Важно:** GitHub Pages — статический хостинг. Данные, которые вы вводите в браузере, не синхронизируются с другими устройствами и не записываются обратно в GitHub. Нажимайте «Экспорт данных» для резервной копии. Для общей базы с синхронизацией понадобится отдельный backend (например, Supabase или Firebase).
-
-## Приватность
-
-Публичный репозиторий означает, что сайт и загруженные в него фотографии доступны всем в интернете. Не размещайте документы, адреса, даты рождения живущих родственников или другие сведения без их согласия. Можно сделать репозиторий Private, но проверьте актуальные условия GitHub Pages для приватных репозиториев и вашего тарифа.
+Only publish information and photographs that the family has agreed to share publicly. GitHub Pages and the public photo bucket make public content accessible to anyone with the site URL.
