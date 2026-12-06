@@ -7,5 +7,22 @@
 
 .admin-entry{color:var(--gold2);text-decoration:underline;text-underline-offset:4px;font-size:10px;letter-spacing:1px}.admin-entry:hover{color:var(--text)}
 
-/* Couple and family layout */
-.family-unit{display:flex;flex-direction:column;align-items:center;min-width:220px;padding:8px 10px 18px;position:relative;background:rgba(255,255,255,.015);border:1px solid #34342d;border-radius:10px}.couple-row{display:flex;align-items:center;justify-content:center;gap:8px}.couple-row .person-card{min-width:145px;width:160px}.couple-row .person-card:after{display:none}.marriage-link{color:var(--gold2);font-size:17px;display:grid;place-items:center;min-width:18px;position:relative}.marriage-link:before,.marriage-link:after{content:"";position:absolute;top:50%;width:7px;border-top:1px solid var(--gold);}.marriage-link:before{right:100%}.marriage-link:after{left:100%}.family-stem{height:24px;border-left:1px solid var(--gold);margin-top:4px}.children-label{font-size:10px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin:0 0 9px}.children-row{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:520px}.children-row .person-card{min-width:135px;width:145px}.generation-people{align-items:flex-start}
+/* Couple and family layout: the child axis is exactly at the midpoint between both parents. */
+.family-tree-roots{display:flex;align-items:flex-start;justify-content:center;gap:28px;flex-wrap:wrap;padding:16px;min-width:max-content}
+.family-unit{display:flex;flex-direction:column;align-items:center;min-width:340px;padding:14px 14px 20px;position:relative;background:rgba(255,255,255,.015);border:1px solid #34342d;border-radius:10px}
+.couple-row{display:grid;grid-template-columns:minmax(145px,160px) 28px minmax(145px,160px);align-items:center;justify-content:center;gap:8px;width:100%;}
+.couple-row .person-card{width:100%;min-width:0;height:100%;}
+.couple-row .person-card:after{display:none}
+.marriage-link{color:var(--gold2);font-size:17px;display:grid;place-items:center;min-width:28px;position:relative;z-index:1}
+.marriage-link:before,.marriage-link:after{content:"";position:absolute;top:50%;width:8px;border-top:1px solid var(--gold)}
+.marriage-link:before{right:100%}.marriage-link:after{left:100%}
+.family-stem{height:30px;width:1px;background:var(--gold);margin:0 auto}
+.children-label{font-size:10px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;text-align:center}
+.children-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px;width:100%;max-width:640px;margin:0 auto}
+.children-row>.family-unit{min-width:160px;max-width:220px;padding:0;border:0;background:transparent}
+.children-row>.family-unit>.couple-row{display:flex;justify-content:center}
+.children-row>.family-unit>.couple-row .person-card{width:160px;min-width:145px}
+.children-row>.family-unit>.family-stem,.children-row>.family-unit>.children-label{display:none}
+.children-row>.family-unit>.children-row{margin-top:10px}
+.generation-people{align-items:flex-start}
+@media(max-width:700px){.family-tree-roots{justify-content:flex-start}.family-unit{min-width:340px}.couple-row{grid-template-columns:minmax(125px,1fr) 24px minmax(125px,1fr)}.couple-row .person-card{width:100%}}

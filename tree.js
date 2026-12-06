@@ -19,7 +19,7 @@
   // In case incomplete/cyclic source data left a component disconnected, still show its people.
   units.forEach((u,i)=>{if(!rendered.has(i))canvas.insertAdjacentHTML('beforeend',familyMarkup(i));});
   canvas.querySelectorAll('.person-card').forEach(b=>b.addEventListener('click',()=>{const p=byId.get(b.dataset.id);const ps=(parents.get(p.id)||[]).map(id=>byId.get(id)).filter(Boolean);const ss=[...(spouses.get(p.id)||[])].map(id=>byId.get(id)).filter(Boolean);document.querySelector('#details-content').innerHTML=`<p class="eyebrow">СЕМЕЙНЫЙ АРХИВ</p><h2>${esc(full(p))}</h2><p>${p.birth_year||'Год рождения неизвестен'}${p.death_year?' — '+p.death_year:''}</p><p>${esc(p.biography||'Дополнительных сведений пока нет.')}</p>${ps.length?`<p><b>Родители:</b> ${ps.map(x=>esc(full(x))).join(', ')}</p>`:''}${ss.length?`<p><b>Супруг / супруга:</b> ${ss.map(x=>esc(full(x))).join(', ')}</p>`:''}`;document.querySelector('#details-dialog').showModal();}));
-  if(status)status('Супруги соединены брачной связью, дети показаны под общей карточкой родителей.');
- }catch(e){console.error('Tree loading error:',e);count.textContent='Не удалось загрузить';canvas.innerHTML='<p class="notice">Не удалось загрузить семейное дерево. Обнови страницу.</p>';if(status)status(`Ошибка загрузки: ${e.message||'проверь настройки Supabase'}`);}}
+  if(status)status.textContent='Ребёнок расположен по центру под брачной связью родителей.';
+ }catch(e){console.error('Tree loading error:',e);count.textContent='Не удалось загрузить';canvas.innerHTML='<p class="notice">Не удалось загрузить семейное дерево. Обнови страницу.</p>';if(status)status.textContent=`Ошибка загрузки: ${e.message||'проверь настройки Supabase'}`;}}
  document.querySelector('#details-close')?.addEventListener('click',()=>document.querySelector('#details-dialog').close());loadTree();
 })();
