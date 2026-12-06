@@ -1,92 +1,25 @@
 (() => {
-  const db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
-  const canvas = document.querySelector('#tree-canvas');
-  const count = document.querySelector('#people-count');
-  const status = document.querySelector('#tree-status');
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-
-  async function loadTree() {
-    try {
-      const [peopleResult, relationshipsResult] = await Promise.all([
-        db.from('people').select('*').order('birth_year', { ascending: true, nullsFirst: false }),
-        db.from('relationships').select('person_id,parent_id')
-      ]);
-      if (peopleResult.error) throw peopleResult.error;
-      if (relationshipsResult.error) throw relationshipsResult.error;
-
-      const people = peopleResult.data || [];
-      const relationships = relationshipsResult.data || [];
-      count.textContent = `${people.length} человек`;
-      const parents = new Map();
-      relationships.forEach(rel => {
-        if (!parents.has(rel.person_id)) parents.set(rel.person_id, []);
-        parents.get(rel.person_id).push(rel.parent_id);
-      });
-
-      if (!people.length) {
-        canvas.innerHTML = '<p class="muted">Дерево пока пустое. Добавь родственников через админ-панель.</p>';
-        return;
-      }
-
-      const peopleById = new Map(people.map(person => [person.id, person]));
-      const depthCache = new Map();
-      function depthOf(personId, path = new Set()) {
-        if (depthCache.has(personId)) return depthCache.get(personId);
-        if (path.has(personId)) return 0;
-        const nextPath = new Set(path);
-        nextPath.add(personId);
-        const knownParents = (parents.get(personId) || []).filter(id => peopleById.has(id));
-        const depth = knownParents.length
-          ? Math.min(12, Math.max(...knownParents.map(id => depthOf(id, nextPath))) + 1)
-          : 0;
-        depthCache.set(personId, depth);
-        return depth;
-      }
-
-      const generations = new Map();
-      people.forEach(person => {
-        const generation = depthOf(person.id);
-        if (!generations.has(generation)) generations.set(generation, []);
-        generations.get(generation).push(person);
-      });
-
-      canvas.innerHTML = [...generations.keys()].sort((a,b) => a-b).map(generation => `
-        <section class="generation">
-          <div class="generation-label">${generation === 0 ? 'Старшее поколение' : `Поколение ${generation + 1}`}</div>
-          <div class="generation-people">${generations.get(generation).map(person => `
-            <button type="button" class="person-card ${person.branch === 'Brel' ? 'branch-brel' : ''}" data-id="${esc(person.id)}">
-              <b>${esc([person.first_name, person.last_name].filter(Boolean).join(' '))}</b>
-              <span>${person.birth_year || 'Год неизвестен'}${person.death_year ? ` — ${person.death_year}` : ''}</span>
-              <small>${person.branch === 'Daineko' ? 'Дайнеко' : person.branch === 'Brel' ? 'Брель' : 'Другое'}</small>
-            </button>`).join('')}
-          </div>
-        </section>`).join('');
-
-      canvas.querySelectorAll('.person-card').forEach(button => {
-        button.addEventListener('click', () => {
-          const person = peopleById.get(button.dataset.id);
-          const parentNames = (parents.get(person.id) || [])
-            .map(id => peopleById.get(id))
-            .filter(Boolean)
-            .map(parent => [parent.first_name, parent.last_name].filter(Boolean).join(' '));
-          document.querySelector('#details-content').innerHTML = `
-            <p class="eyebrow">СЕМЕЙНЫЙ АРХИВ</p>
-            <h2>${esc([person.first_name, person.last_name].filter(Boolean).join(' '))}</h2>
-            <p>${person.birth_year || 'Год рождения неизвестен'}${person.death_year ? ` — ${person.death_year}` : ''}</p>
-            <p>${esc(person.biography || 'Дополнительных сведений пока нет.')}</p>
-            ${parentNames.length ? `<p><b>Родители:</b> ${parentNames.map(esc).join(', ')}</p>` : ''}`;
-          document.querySelector('#details-dialog').showModal();
-        });
-      });
-      if (status) status.textContent = 'Данные загружаются из общей базы семейного архива.';
-    } catch (error) {
-      console.error('Tree loading error:', error);
-      count.textContent = 'Не удалось загрузить';
-      canvas.innerHTML = '<p class="notice">Не удалось загрузить семейное дерево. Обнови страницу. Если ошибка повторится, пришли скриншот консоли браузера.</p>';
-      if (status) status.textContent = `Ошибка загрузки: ${error.message || 'проверь настройки Supabase'}`;
-    }
-  }
-
-  document.querySelector('#details-close')?.addEventListener('click', () => document.querySelector('#details-dialog').close());
-  loadTree();
+ const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY),canvas=document.querySelector('#tree-canvas'),count=document.querySelector('#people-count'),status=document.querySelector('#tree-status');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const full=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
+ async function loadTree(){try{
+  const [pr,rr]=await Promise.all([db.from('people').select('*').order('birth_year',{ascending:true,nullsFirst:false}),db.from('relationships').select('person_id,parent_id,relationship_type')]);
+  if(pr.error)throw pr.error;if(rr.error)throw rr.error;const people=pr.data||[],rels=rr.data||[];count.textContent=`${people.length} человек`;
+  if(!people.length){canvas.innerHTML='<p class="muted">Дерево пока пустое. Добавь родственников через админ-панель.</p>';return;}
+  const byId=new Map(people.map(p=>[p.id,p])),parents=new Map(),spouses=new Map();
+  rels.forEach(r=>{if(r.relationship_type==='spouse'){if(!spouses.has(r.person_id))spouses.set(r.person_id,new Set());spouses.get(r.person_id).add(r.parent_id);}else if(r.relationship_type==='parent'){if(!parents.has(r.person_id))parents.set(r.person_id,[]);parents.get(r.person_id).push(r.parent_id);}});
+  const depthCache=new Map();function depth(id,path=new Set()){if(depthCache.has(id))return depthCache.get(id);if(path.has(id))return 0;const next=new Set(path);next.add(id);const ps=(parents.get(id)||[]).filter(x=>byId.has(x));const d=ps.length?Math.min(20,Math.max(...ps.map(x=>depth(x,next)))+1):0;depthCache.set(id,d);return d;}
+  const used=new Set(),units=[];people.forEach(p=>{if(used.has(p.id))return;const partner=[...(spouses.get(p.id)||[])].map(id=>byId.get(id)).find(x=>x&&!used.has(x.id));used.add(p.id);if(partner)used.add(partner.id);const members=partner?[p,partner]:[p];units.push({members,depth:Math.min(...members.map(x=>depth(x.id))),children:[]});});
+  const unitForPerson=new Map();units.forEach((u,i)=>u.members.forEach(p=>unitForPerson.set(p.id,i)));
+  units.forEach((u,i)=>{const parentUnitIds=new Set();u.members.forEach(member=>(parents.get(member.id)||[]).forEach(pid=>{const pi=unitForPerson.get(pid);if(pi!==undefined&&pi!==i)parentUnitIds.add(pi);}));if(parentUnitIds.size){const parentIndex=[...parentUnitIds].sort((a,b)=>units[a].depth-units[b].depth)[0];units[parentIndex].children.push(i);}});
+  function card(p){return `<button type="button" class="person-card ${p.branch==='Brel'?'branch-brel':''}" data-id="${esc(p.id)}"><b>${esc(full(p))}</b><span>${p.birth_year||'Год неизвестен'}${p.death_year?' — '+p.death_year:''}</span><small>${p.branch==='Daineko'?'Дайнеко':p.branch==='Brel'?'Брель':'Другое'}</small></button>`;}
+  const rendered=new Set();function familyMarkup(index){if(rendered.has(index))return '';rendered.add(index);const u=units[index];const kids=u.children.map(familyMarkup).join('');return `<div class="family-unit"><div class="couple-row">${u.members.map(card).join('<span class="marriage-link" aria-label="Брак">♥</span>')}</div>${kids?`<div class="family-stem"></div><div class="children-label">Дети этой пары</div><div class="children-row">${kids}</div>`:''}</div>`;}
+  const roots=units.map((u,i)=>i).filter(i=>!units.some((x,j)=>x.children.includes(i)));
+  canvas.innerHTML=`<div class="family-tree-roots">${roots.map(familyMarkup).join('')}</div>`;
+  // In case incomplete/cyclic source data left a component disconnected, still show its people.
+  units.forEach((u,i)=>{if(!rendered.has(i))canvas.insertAdjacentHTML('beforeend',familyMarkup(i));});
+  canvas.querySelectorAll('.person-card').forEach(b=>b.addEventListener('click',()=>{const p=byId.get(b.dataset.id);const ps=(parents.get(p.id)||[]).map(id=>byId.get(id)).filter(Boolean);const ss=[...(spouses.get(p.id)||[])].map(id=>byId.get(id)).filter(Boolean);document.querySelector('#details-content').innerHTML=`<p class="eyebrow">СЕМЕЙНЫЙ АРХИВ</p><h2>${esc(full(p))}</h2><p>${p.birth_year||'Год рождения неизвестен'}${p.death_year?' — '+p.death_year:''}</p><p>${esc(p.biography||'Дополнительных сведений пока нет.')}</p>${ps.length?`<p><b>Родители:</b> ${ps.map(x=>esc(full(x))).join(', ')}</p>`:''}${ss.length?`<p><b>Супруг / супруга:</b> ${ss.map(x=>esc(full(x))).join(', ')}</p>`:''}`;document.querySelector('#details-dialog').showModal();}));
+  if(status)status('Супруги соединены брачной связью, дети показаны под общей карточкой родителей.');
+ }catch(e){console.error('Tree loading error:',e);count.textContent='Не удалось загрузить';canvas.innerHTML='<p class="notice">Не удалось загрузить семейное дерево. Обнови страницу.</p>';if(status)status(`Ошибка загрузки: ${e.message||'проверь настройки Supabase'}`);}}
+ document.querySelector('#details-close')?.addEventListener('click',()=>document.querySelector('#details-dialog').close());loadTree();
 })();

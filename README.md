@@ -17,3 +17,6 @@ Static GitHub Pages website connected to Supabase.
 `config.js` contains only the Supabase Project URL and Publishable key. These are browser-visible credentials, not secrets. Never put a `service_role` or secret key in this project. Keep RLS enabled.
 
 Only publish information and photographs that the family has agreed to share publicly. GitHub Pages and the public photo bucket make public content accessible to anyone with the site URL.
+
+
+Новое: в форме человека можно выбрать супруга/супругу. Брачная связь сохраняется в таблице relationships как relationship_type = spouse (две симметричные записи); дети, у которых указаны оба родителя, показываются под общей карточкой пары. Для работы используется уже существующая таблица relationships.
